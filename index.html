@@ -3991,234 +3991,216 @@ if(N&&(!was||n-last>3000)){last=n;on()}else if(!N&&was)off();was=N})(0)})();
 </script>
 
 
-<script id="DS_MODERN_LIFESTYLE_SPACES">
-(()=> {
-  if(window.__DS_MODERN_LIFESTYLE_SPACES) return;
-  window.__DS_MODERN_LIFESTYLE_SPACES = true;
-  const T=window.THREE;
-  if(!T || typeof floors==='undefined' || typeof FH==='undefined') return;
 
-  const mat=(color,roughness=.55,metalness=0,extra={}) =>
-    new T.MeshStandardMaterial(Object.assign({color,roughness,metalness},extra));
-  const box=(g,w,h,d,m,x,y,z,cast=true)=>{
-    const o=new T.Mesh(new T.BoxGeometry(w,h,d),m);
-    o.position.set(x,y,z); o.castShadow=cast; o.receiveShadow=true; g.add(o); return o;
+<script id="DSHQ_MODERN_SPACES_AND_PERFORMANCE">
+(()=>{
+  if(window.__DSHQ_MODERN_SPACES_AND_PERFORMANCE) return;
+  window.__DSHQ_MODERN_SPACES_AND_PERFORMANCE=true;
+  const T=THREE, PI=Math.PI;
+  const M=(c,r=.55,metal=0,em=0)=>new T.MeshStandardMaterial({color:c,roughness:r,metalness:metal,emissive:em?c:0,emissiveIntensity:em});
+  const add=(g,geo,mt,x,y,z,rx=0,ry=0,rz=0)=>{
+    const o=new T.Mesh(geo,mt);o.position.set(x,y,z);o.rotation.set(rx,ry,rz);
+    o.castShadow=false;o.receiveShadow=false;g.add(o);return o;
   };
-  const cyl=(g,r1,r2,h,m,x,y,z,n=24)=>{
-    const o=new T.Mesh(new T.CylinderGeometry(r1,r2,h,n),m);
-    o.position.set(x,y,z); o.castShadow=true; o.receiveShadow=true; g.add(o); return o;
+  const B=(g,w,h,d,mt,x,y,z)=>add(g,new T.BoxGeometry(w,h,d),mt,x,y,z);
+  const C=(g,r,h,mt,x,y,z,n=20)=>add(g,new T.CylinderGeometry(r,r,h,n),mt,x,y,z);
+  const S=(g,r,mt,x,y,z)=>add(g,new T.SphereGeometry(r,12,9),mt,x,y,z);
+  const sign=(g,title,sub,x,y,z,w,ry=0)=>{
+    const c=document.createElement('canvas');c.width=768;c.height=192;
+    const q=c.getContext('2d');q.fillStyle='#122635';q.fillRect(0,0,768,192);
+    q.fillStyle='#c7a36b';q.fillRect(0,0,9,192);
+    q.fillStyle='#f5f2eb';q.textAlign='center';q.textBaseline='middle';
+    q.font='bold 54px Arial';q.fillText(title,390,73,720);
+    q.fillStyle='#83c9d3';q.font='24px Arial';q.fillText(sub,390,139,720);
+    const tx=new T.CanvasTexture(c);tx.encoding=T.sRGBEncoding;
+    const o=add(g,new T.PlaneGeometry(w,w*.25),new T.MeshBasicMaterial({map:tx}),x,y,z);
+    o.rotation.y=ry;return o;
   };
-  const sphere=(g,r,m,x,y,z)=>{
-    const o=new T.Mesh(new T.SphereGeometry(r,16,12),m);
-    o.position.set(x,y,z); o.castShadow=true; g.add(o); return o;
-  };
-  const label=(g,text,sub,x,y,z,w=3.2,h=.72,ry=0)=>{
-    const c=document.createElement('canvas'); c.width=1024;c.height=256;
-    const q=c.getContext('2d');
-    q.fillStyle='#101f2b';q.fillRect(0,0,1024,256);
-    q.fillStyle='#c9a66b';q.fillRect(0,0,12,256);
-    q.fillStyle='#f6f3ed';q.textAlign='center';q.font='bold 76px Arial';q.fillText(text,520,112,940);
-    q.fillStyle='#73c7d7';q.font='36px Arial';q.fillText(sub,520,184,940);
-    const tex=new T.CanvasTexture(c);tex.colorSpace=T.SRGBColorSpace;
-    const o=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({map:tex}));
-    o.position.set(x,y,z);o.rotation.y=ry;g.add(o);return o;
-  };
-  const glow=mat(0xffe5b2,.32,.08,{emissive:0xffc978,emissiveIntensity:.65});
-  const metal=mat(0x303b46,.28,.82), pale=mat(0xe8e7e1,.42,.05);
-  const oak=mat(0x795338,.68), dark=mat(0x17232d,.5), green=mat(0x356d4c,.86);
-  const glass=new T.MeshPhysicalMaterial({color:0xb9d8df,roughness:.12,metalness:.08,transparent:true,opacity:.24,clearcoat:1});
-  const gold=mat(0xc7a56b,.28,.72);
+  const wood=M(0x79543a,.62), oak=M(0x9b704c,.65), charcoal=M(0x202c35,.48,.45),
+        black=M(0x111820,.42,.35), ivory=M(0xe9e6df,.62), brass=M(0xc5a36b,.3,.75),
+        green=M(0x286247,.88), teal=M(0x247c86,.4,.35), warm=M(0xffd9a0,.28,0,1.2),
+        mirror=new T.MeshStandardMaterial({color:0xdce7eb,metalness:.92,roughness:.09}),
+        glass=new T.MeshPhysicalMaterial({color:0xb9d9e2,metalness:.12,roughness:.12,transparent:true,opacity:.3,clearcoat:1});
 
-  // 8th floor — premium staff cafeteria, buffet and social dining.
+  // CAFETERIA: actual 9th-floor scene group is floors[9]. Coordinates are FLOOR-LOCAL.
   {
-    const F=floors[9], G=new T.Group(); G.name='DS modern premium cafeteria design'; F.add(G);
-    const y=9*FH;
-    // Feature wall with timber fins, menu screens and greenery.
-    box(G,15,.08,.12,metal,-2.1,y+3.05,6.42);
-    for(let i=0;i<34;i++) box(G,.055,2.35,.09,oak,-9.1+i*.42,y+1.72,6.30);
-    box(G,5.8,1.42,.12,dark,2.8,y+2.05,6.18);
-    label(G,'STAFF CAFETERIA','FRESH FOOD  •  GOOD ENERGY',2.8,y+2.06,6.105,5.4,1.05,0);
-    // Digital menu panels beside the buffet.
-    for(let i=0;i<3;i++){
-      box(G,1.22,.82,.08,metal,7.1+i*1.42,y+2.25,6.15);
-      box(G,1.12,.70,.025,mat([0x16313c,0x203b39,0x283447][i],.3),7.1+i*1.42,y+2.25,6.095,false);
-      for(let k=0;k<3;k++) box(G,.68,.025,.012,glow,7.1+i*1.42,y+2.42-k*.16,6.075,false);
-    }
-    // New coffee / hydration station on the right side.
-    box(G,3.35,.9,.82,oak,9.05,y+.66,-3.45);
-    box(G,3.42,.07,.9,pale,9.05,y+1.14,-3.45);
-    box(G,1.12,.95,.06,dark,8.35,y+1.68,-3.05);
-    box(G,1.12,.95,.06,dark,9.75,y+1.68,-3.05);
-    for(let i=0;i<2;i++){
-      box(G,.78,.62,.035,mat(0x263b48,.24),8.35+i*1.4,y+1.68,-3.005,false);
-      box(G,.48,.025,.015,glow,8.35+i*1.4,y+1.8,-2.98,false);
-      cyl(G,.18,.16,.32,metal,8.35+i*1.4,y+1.19,-3.45,24);
-      cyl(G,.12,.12,.025,gold,8.35+i*1.4,y+1.37,-3.45,24);
-    }
-    label(G,'COFFEE & WATER','SELF SERVICE',9.05,y+2.48,-3.0,3.4,.72,0);
-    // Contemporary booth dividers and upholstered bench backs, placed between dining zones.
-    for(const z of [0.0,3.2]){
-      for(const x of [-7.1,-1.2,4.7]){
-        box(G,2.5,.12,.72,dark,x,y+.68,z);
-        box(G,2.38,.56,.13,mat(0x315c58,.8),x,y+1.02,z-.32);
-        box(G,2.35,.08,.68,oak,x,y+.48,z+.04);
-        for(const dx of [-1,1]) box(G,.06,.42,.06,metal,x+dx*1.08,y+.25,z+.04);
-      }
-    }
-    // Warm linear ceiling rafts and acoustic timber baffles.
-    for(let i=0;i<13;i++){
-      const x=-9.5+i*1.55;
-      box(G,.055,.08,7.7,oak,x,y+3.34,.2,false);
-      box(G,.025,.025,7.5,glow,x+.09,y+3.28,.2,false);
-    }
-    for(const x of [-7,0,7]){
-      box(G,2.2,.10,1.1,pale,x,y+3.38,1.6,false);
-      box(G,1.7,.025,.035,glow,x,y+3.31,1.6,false);
-      const l=new T.PointLight(0xffe4bd,.48,7,2);l.position.set(x,y+2.9,1.6);G.add(l);
-    }
-    // Indoor planting and subtle waste-sorting station.
-    for(const [x,z] of [[-10,5.2],[5.8,5.1],[10.8,1.3]]){
-      cyl(G,.34,.28,.48,mat(0x9b7956,.82),x,y+.45,z,20);
-      for(let k=0;k<7;k++){
-        const a=k*Math.PI*2/7;
-        const leaf=sphere(G,.17,green,x+Math.cos(a)*.22,y+.86,z+Math.sin(a)*.22);
-        leaf.scale.set(.7,1.7,.7);
-      }
-    }
-    for(let i=0;i<3;i++){
-      box(G,.42,.78,.42,[green,mat(0x315f88),mat(0x9b7042)][i],10.6,y+.39,-.3+i*.52);
-      box(G,.34,.04,.34,dark,10.6,y+.81,-.3+i*.52);
-    }
-    label(G,'SORT YOUR WASTE','PAPER  •  PLASTIC  •  GENERAL',9.9,y+1.8,1.0,2.8,.56,0);
-  }
-
-  // 9th floor — professional fitness club with zones, mirrors, lighting and recovery corner.
-  {
-    const F=floors[10], G=new T.Group(); G.name='DS modern professional gym design'; F.add(G);
-    const y=10*FH;
-    const rubber=mat(0x252d34,.94), blue=mat(0x087f9c,.34,.35,{emissive:0x03475a,emissiveIntensity:.22});
-    const mirror=new T.MeshPhysicalMaterial({color:0xe4edf0,metalness:.92,roughness:.08,clearcoat:1});
-    // Distinct floor zone insets: strength, cardio and mobility.
-    for(const [x,z,w,d,c] of [[-6.8,-1.7,7.4,8.3,0x34414a],[2.4,3.2,8.4,5.5,0x263b43],[7.8,-2.5,5.5,5.2,0x35404a]]){
-      box(G,w,.018,d,mat(c,.94),x,y+.224,z,false);
-      for(let k=0;k<2;k++) box(G,w-.35,.012,.025,blue,x,y+.24,z-d/2+.22+k*.12,false);
-    }
-    // Full-height mirror wall with dark framing, on the rear wall.
+    const F=floors[9],G=new T.Group();G.name='Modern premium cafeteria fitout';F.add(G);
+    // Premium timber feature wall and menu / brand panels.
+    B(G,18,.10,.16,charcoal,0,3.05,6.55);
+    for(let i=0;i<49;i++) B(G,.045,2.45,.075,wood,-10.5+i*.44,1.75,6.42);
+    B(G,5.9,1.22,.09,black,1.7,2.25,6.31);
+    sign(G,'DIGITAL SEBA CAFÉ','FRESH FOOD  •  STAFF DINING',1.7,2.25,6.25,5.5);
+    // Buffet counter, stone top, display glass, warm under-counter strip.
+    B(G,8.2,.95,1.05,oak,-5.3,.72,-4.55);
+    B(G,8.35,.10,1.16,ivory,-5.3,1.23,-4.55);
+    B(G,8.15,.62,.055,glass,-5.3,1.62,-4.03);
+    B(G,8.25,.035,.055,warm,-5.3,.31,-4.0);
     for(let i=0;i<5;i++){
-      box(G,2.05,2.45,.035,mirror,-8.8+i*2.15,y+1.58,-6.48,false);
-      box(G,.055,2.55,.07,metal,-9.87+i*2.15,y+1.58,-6.43);
+      const x=-8.4+i*1.55;
+      B(G,1.18,.04,.58,ivory,x,1.31,-4.5);
+      C(G,.18,.12,brass,x,1.42,-4.5,18);
     }
-    box(G,10.9,.08,.09,metal,-4.5,y+2.88,-6.42);
-    // Brand feature wall and wall-mounted workout display.
-    box(G,5.3,1.28,.12,dark,4.4,y+2.08,-6.35);
-    label(G,'DIGITAL SEBA FITNESS','MOVE BETTER  •  FEEL STRONGER',4.4,y+2.08,-6.27,5.0,.94,0);
-    // Equipment storage rack for kettlebells / medicine balls.
-    box(G,3.2,.08,.62,oak,-7.4,y+.42,1.3);
-    for(let level=0;level<2;level++){
-      box(G,3.05,.055,.48,metal,-7.4,y+.8+level*.56,1.3);
-      for(let i=0;i<8;i++){
-        const x=-8.75+i*.39;
-        cyl(G,.10,.10,.18,level?blue:metal,x,y+.93+level*.56,1.3,16);
+    // Coffee and water service island.
+    B(G,3.2,.9,.85,wood,8.8,.68,-4.5);
+    B(G,3.3,.07,.9,ivory,8.8,1.16,-4.5);
+    for(let i=0;i<2;i++){
+      const x=8.15+i*1.3;
+      B(G,.76,.68,.045,black,x,1.72,-4.0);
+      B(G,.5,.025,.018,warm,x,1.82,-3.97);
+      C(G,.14,.28,charcoal,x,1.28,-4.5,20);
+    }
+    sign(G,'COFFEE & HYDRATION','SELF-SERVICE STATION',8.8,2.35,-3.95,3.2);
+    // Dining booths with upholstery, timber tables, metal legs.
+    for(const z of [-.5,2.65]){
+      for(const x of [-7.5,-1.5,4.5]){
+        B(G,2.5,.12,.78,wood,x,.76,z);
+        B(G,2.45,.52,.14,teal,x,1.04,z-.36);
+        B(G,2.45,.07,.72,ivory,x,1.18,z+.02);
+        for(const dx of [-1,1]) B(G,.055,.68,.055,charcoal,x+dx*1.08,.38,z+.02);
+        // simple place settings
+        for(const dx of [-.55,.55]){
+          C(G,.12,.018,ivory,x+dx,1.23,z+.02,20);
+          C(G,.035,.12,brass,x+dx+.2,1.26,z+.03,12);
+        }
       }
     }
-    // Clean water refill point and towel return.
-    box(G,1.5,1.5,.72,pale,8.6,y+.78,-.3);
-    box(G,1.3,.12,.62,metal,8.6,y+1.58,-.3);
-    cyl(G,.18,.18,.52,blue,8.6,y+1.88,-.3,20);
-    label(G,'HYDRATION','REFILL & RECOVER',8.6,y+2.45,.1,2.5,.62,0);
-    box(G,1.45,.95,.58,oak,8.6,y+.48,1.25);
-    for(let i=0;i<3;i++) box(G,.36,.035,.42,[pale,mat(0x9bb7c4),pale][i],8.15+i*.43,y+1.0,1.25);
-    label(G,'TOWEL STATION','CLEAN TOWELS HERE',8.6,y+1.85,1.62,2.5,.56,0);
-    // Wall-mounted digital class schedule and HR fitness dashboard.
-    box(G,2.4,1.25,.08,metal,8.8,y+2.05,-4.7);
-    box(G,2.25,1.1,.025,mat(0x102a38,.2),8.8,y+2.05,-4.65,false);
-    label(G,'FITNESS SCHEDULE','CARDIO  •  STRENGTH  •  YOGA',8.8,y+2.05,-4.62,2.12,.84,0);
-    // Ceiling acoustic rafts, linear LED and soft fill.
+    // Pendant fixtures: emissive only, no expensive dynamic shadows.
+    for(const x of [-7,-2,3,8]){
+      C(G,.025,1.0,charcoal,x,2.82,1.0,10);
+      C(G,.22,.08,warm,x,2.27,1.0,20);
+    }
+    // Planter troughs and tall leafy indoor plants.
+    for(const [x,z] of [[-10.4,5.2],[5.8,5.1],[10.5,1.2]]){
+      B(G,.85,.48,.75,charcoal,x,.45,z);
+      for(let k=0;k<6;k++){
+        const a=k*Math.PI/3,leaf=S(G,.16,green,x+Math.cos(a)*.2,.88,z+Math.sin(a)*.2);
+        leaf.scale.set(.7,1.8,.7);
+      }
+    }
+    sign(G,'SORT & RECYCLE','PAPER  •  PLASTIC  •  GENERAL',9.3,1.8,1.3,2.9);
+  }
+
+  // GYM: existing gym is floor index 10; equipment/interaction code remains untouched.
+  {
+    const F=floors[10],G=new T.Group();G.name='Modern professional fitness club';F.add(G);
+    const rubber=M(0x29323a,.94),blue=M(0x087e9b,.36,.35,.22),floorLight=M(0x40505b,.92);
+    // Rubber training zones and blue perimeter inlays.
+    B(G,8.2,.025,8.2,rubber,-6.7,.222,-1.25);
+    B(G,8.0,.012,.035,blue,-6.7,.245,-5.25);
+    B(G,8.0,.012,.035,blue,-6.7,.245,2.75);
+    B(G,7.0,.025,5.0,floorLight,2.2,.224,3.5);
+    B(G,7.0,.012,.035,blue,2.2,.245,1.0);
+    // Full-height framed mirrors along rear wall.
+    for(let i=0;i<5;i++){
+      const x=-9.8+i*2.25;
+      B(G,2.12,2.55,.035,mirror,x,1.72,-6.48);
+      B(G,.045,2.62,.07,charcoal,x-1.08,1.72,-6.43);
+    }
+    B(G,11,.08,.09,brass,-5.3,3.03,-6.4);
+    B(G,5.5,1.12,.10,black,4.2,2.2,-6.36);
+    sign(G,'DIGITAL SEBA FITNESS','TRAIN SMART  •  STAY HEALTHY',4.2,2.2,-6.29,5.1);
+    // Weight rack and neatly arranged dumbbells.
+    B(G,3.7,.12,.58,wood,-7.6,.42,1.2);
+    B(G,3.65,.06,.48,charcoal,-7.6,.86,1.2);
+    B(G,3.65,.06,.48,charcoal,-7.6,1.36,1.2);
     for(let i=0;i<9;i++){
-      const x=-9.2+i*2.15;
-      box(G,1.2,.09,3.2,pale,x,y+3.36,.3,false);
-      box(G,.9,.025,.035,glow,x,y+3.30,.3,false);
+      const x=-9.2+i*.4;
+      C(G,.095,.20,charcoal,x,1.02,1.2,16);
+      C(G,.13,.20,blue,x,1.52,1.2,16);
     }
-    for(const z of [-4.5,0,4.5]){
-      box(G,17,.045,.07,blue,0,y+3.22,z,false);
-      const l=new T.PointLight(0xe4f4ff,.38,8,2);l.position.set(0,y+2.85,z);G.add(l);
+    // Hydration and towel station.
+    B(G,1.45,1.35,.72,ivory,8.6,.88,-.25);
+    B(G,1.5,.10,.76,charcoal,8.6,1.62,-.25);
+    C(G,.18,.38,teal,8.6,1.88,-.25,20);
+    sign(G,'HYDRATION','REFILL & RECOVER',8.6,2.45,.18,2.65);
+    B(G,1.55,.88,.62,wood,8.6,.64,1.25);
+    for(let i=0;i<3;i++) B(G,.34,.035,.38,i===1?teal:ivory,8.15+i*.44,1.12,1.25);
+    sign(G,'TOWEL STATION','CLEAN TOWELS',8.6,1.85,1.62,2.55);
+    // Fitness schedule monitor.
+    B(G,2.65,1.25,.08,charcoal,8.7,2.12,-4.7);
+    B(G,2.48,1.08,.025,black,8.7,2.12,-4.65);
+    sign(G,'FITNESS SCHEDULE','CARDIO  •  STRENGTH  •  YOGA',8.7,2.12,-4.61,2.32);
+    // Acoustic ceiling rafts and linear LED strips.
+    for(let i=0;i<8;i++){
+      const x=-9.1+i*2.55;
+      B(G,1.35,.08,3.0,ivory,x,3.39,.15);
+      B(G,.95,.018,.035,warm,x,3.335,.15);
     }
-    // Indoor greenery softens the industrial gym palette.
-    for(const [x,z] of [[-10.7,5.7],[10.7,5.7],[3.5,-1.3]]){
-      cyl(G,.3,.24,.42,mat(0x6d5946,.8),x,y+.43,z,18);
-      for(let k=0;k<6;k++){const a=k*Math.PI/3;const l=sphere(G,.15,green,x+Math.cos(a)*.2,y+.85,z+Math.sin(a)*.2);l.scale.set(.7,1.8,.7);}
+    // Plants in durable planters.
+    for(const [x,z] of [[-10.7,5.6],[10.7,5.6],[3.6,-1.4]]){
+      B(G,.58,.42,.58,charcoal,x,.42,z);
+      for(let k=0;k<6;k++){
+        const a=k*Math.PI/3,leaf=S(G,.14,green,x+Math.cos(a)*.18,.8,z+Math.sin(a)*.18);
+        leaf.scale.set(.7,1.8,.7);
+      }
     }
   }
 
-  // Roof — new contemporary sky lounge, outdoor dining and wellness deck.
+  // ROOF: rooftop garden redesigned as premium sky lounge + dining + wellness deck.
   {
-    const R=(typeof roof!=='undefined')?roof:null;
-    if(R){
-      const G=new T.Group(); G.name='DS contemporary rooftop sky lounge'; R.add(G);
-      const teak=mat(0x8c6444,.62), frame=mat(0x26343d,.28,.82), cushion=mat(0xe7e2d8,.88), navy=mat(0x263c52,.82);
-      const floorTile=mat(0xd7d2c7,.72);
-      // Raised timber deck and clean geometric border for the lounge zone.
-      box(G,7.2,.10,4.6,teak,-1.0,.30,-2.7);
-      for(let i=0;i<22;i++) box(G,.035,.012,4.35,mat(0x4f3929,.8),-4.45+i*.33,.36,-2.7,false);
-      // Modular sectional sofas with plinths, cushions and side tables.
-      const sofa=(x,z,w,rot=0)=>{
-        const g=new T.Group();g.position.set(x,.38,z);g.rotation.y=rot;G.add(g);
-        box(g,w,.18,.82,frame,0,.12,0);
-        box(g,w-.12,.20,.66,cushion,0,.31,.02);
-        box(g,w-.12,.52,.16,cushion,0,.62,-.31);
-        for(const s of [-1,1]) box(g,.15,.42,.82,navy,s*(w/2-.08),.43,0);
-        for(let i=0;i<Math.max(2,Math.floor(w/.55));i++){
-          const xx=-w/2+.28+i*.52;
-          box(g,.34,.25,.12,i%2?navy:mat(0x9b795d,.9),xx,.53,-.12);
-        }
-      };
-      sofa(-2.0,-2.6,3.6,0); sofa(-3.75,-1.25,1.35,Math.PI/2); sofa(-.25,-1.25,1.35,-Math.PI/2);
-      cyl(G,.55,.55,.08,pale,-2,.48,-1.0,32);
-      cyl(G,.07,.07,.36,gold,-2,.25,-1.0,20);
-      // Outdoor dining counter with stools.
-      box(G,4.8,.16,.82,teak,6.6,.95,-3.2);
-      box(G,4.9,.045,.88,pale,6.6,1.06,-3.2);
-      for(let i=0;i<4;i++){
-        const x=4.8+i*1.2;
-        cyl(G,.20,.20,.08,navy,x,.56,-2.2,20);
-        cyl(G,.045,.06,.5,frame,x,.29,-2.2,16);
+    const G=new T.Group();G.name='Modern rooftop sky lounge and garden';roof.add(G);
+    const deck=M(0x8d6546,.72),tile=M(0xd7d2c7,.82),fabric=M(0xe8e1d5,.92),navy=M(0x2a4155,.84);
+    // raised timber lounge deck with plank seams
+    B(G,8.0,.10,4.8,deck,-2.0,.30,-2.35);
+    for(let i=0;i<24;i++) B(G,.025,.012,4.55,wood,-5.8+i*.33,.36,-2.35);
+    // modular outdoor sofa groups
+    const sofa=(x,z,w,rot=0)=>{
+      const g=new T.Group();g.position.set(x,.38,z);g.rotation.y=rot;G.add(g);
+      B(g,w,.18,.78,charcoal,0,.12,0);
+      B(g,w-.12,.22,.64,fabric,0,.32,.02);
+      B(g,w-.12,.48,.15,fabric,0,.63,-.30);
+      for(const side of [-1,1]) B(g,.14,.40,.78,navy,side*(w/2-.07),.43,0);
+      for(let i=0;i<Math.max(2,Math.floor(w/.55));i++) B(g,.36,.20,.10,i%2?navy:tile,-w/2+.3+i*.52,.52,-.13);
+    };
+    sofa(-2.0,-2.55,3.7,0);sofa(-3.85,-1.15,1.35,Math.PI/2);sofa(-.15,-1.15,1.35,-Math.PI/2);
+    C(G,.48,.07,brass,-2.0,.48,-.92,28);
+    // outdoor high table and bar stools
+    B(G,4.7,.14,.78,deck,6.3,.95,-3.1);
+    B(G,4.75,.045,.84,tile,6.3,1.05,-3.1);
+    for(let i=0;i<4;i++){const x=4.55+i*1.15;C(G,.19,.08,navy,x,.58,-2.05,18);C(G,.04,.48,charcoal,x,.31,-2.05,12)}
+    sign(G,'DS SKY LOUNGE','RELAX  •  CONNECT  •  RECHARGE',6.3,2.05,-2.68,4.5);
+    // Glass wind screens in dark slim frames; kept within roof parapet.
+    for(const x of [-6.4,3.2]){
+      B(G,.07,1.45,4.2,charcoal,x,1.03,-2.3);
+      B(G,.025,1.24,3.95,glass,x,1.05,-2.3);
+    }
+    // Wellness / yoga deck with individual mats.
+    B(G,7.8,.07,3.6,tile,2.0,.28,4.25);
+    for(let i=0;i<3;i++){
+      const x=-.3+i*2.2;
+      B(G,1.35,.025,2.1,[M(0x526e82,.94),M(0x687a69,.94),M(0x8a7667,.94)][i],x,.34,4.25);
+      B(G,.025,.035,1.9,brass,x-.65,.37,4.25);B(G,.025,.035,1.9,brass,x+.65,.37,4.25);
+    }
+    sign(G,'WELLNESS DECK','YOGA  •  STRETCH  •  BREATHE',2.0,1.95,6.05,4.2,Math.PI);
+    // long architectural planters and foliage
+    for(const [x,z,w] of [[-10.1,-.8,2.6],[10.1,1.1,2.6],[-8.2,5.65,3.0],[8.2,5.65,3.0]]){
+      B(G,w,.48,.66,charcoal,x,.48,z);
+      B(G,w-.12,.055,.52,wood,x,.75,z);
+      for(let i=0;i<7;i++){
+        const xx=x-w*.38+i*w*.125,leaf=S(G,.15,green,xx,.94,z+(i%2?.12:-.12));
+        leaf.scale.set(.7,1.65,.7);
       }
-      label(G,'SKY LOUNGE','RELAX  •  CONNECT  •  RECHARGE',6.5,2.1,-3.0,4.2,.8,0);
-      // Slim glass wind screens around lounge, safely inside the parapet.
-      for(const x of [-5.0,3.0]){
-        box(G,.07,1.45,3.9,frame,x,1.05,-2.5);
-        const pane=new T.Mesh(new T.BoxGeometry(.025,1.22,3.65),glass);
-        pane.position.set(x,1.08,-2.5);G.add(pane);
-      }
-      // Yoga / stretching deck with timber slats and marked mats.
-      box(G,7.0,.06,3.2,floorTile,2.4,.28,4.4);
-      for(let i=0;i<18;i++) box(G,.025,.012,3.0,teak,-1.0+i*.39,.32,4.4,false);
-      for(let i=0;i<3;i++){
-        const x=.2+i*2.0;
-        box(G,1.25,.025,2.0,mat([0x536f83,0x6c7869,0x827264][i],.92),x,.34,4.4,false);
-        box(G,.025,.035,1.8,gold,x-.6,.37,4.4,false);
-        box(G,.025,.035,1.8,gold,x+.6,.37,4.4,false);
-      }
-      label(G,'WELLNESS DECK','YOGA  •  STRETCH  •  BREATHE',2.4,2.0,6.25,4.0,.72,Math.PI);
-      // Modern planter troughs with low architectural greenery.
-      for(const [x,z,w] of [[-10.2,-1.0,2.2],[10.2,1.4,2.2],[-8.2,5.6,3.0],[8.0,5.8,2.6]]){
-        box(G,w,.48,.62,mat(0x343e40,.78),x,.48,z);
-        box(G,w-.12,.06,.5,mat(0x51483a,.95),x,.74,z);
-        for(let i=0;i<7;i++){
-          const xx=x-w*.38+i*w*.125;
-          const l=sphere(G,.16,green,xx,.95,z+(i%2?.1:-.1));l.scale.set(.7,1.5,.7);
-        }
-      }
-      // Low-level path lights and warm lounge lighting.
-      for(const [x,z] of [[-5.5,1.0],[0,1.0],[5.5,1.0],[-5.5,5.8],[5.5,5.8]]){
-        cyl(G,.075,.09,.48,frame,x,.55,z,16);
-        cyl(G,.09,.09,.035,glow,x,.81,z,16);
-        const l=new T.PointLight(0xffc98b,.32,4,2);l.position.set(x,.9,z);G.add(l);
-      }
-      const ambient=new T.PointLight(0xffd6a0,.55,10,2);ambient.position.set(-2,2.4,-2);G.add(ambient);
+    }
+    // low warm pathway markers, no real-time point lights
+    for(const [x,z] of [[-5.5,1.0],[0,1.0],[5.5,1.0],[-5.5,5.6],[5.5,5.6]]){
+      C(G,.075,.42,charcoal,x,.55,z);
+      C(G,.085,.035,warm,x,.78,z);
     }
   }
-  console.info('Digital Seba modern cafeteria, gym and rooftop redesign active');
+
+  // Performance profile: keep visual quality but reduce pixel/shadow cost on phones and laptops.
+  if(typeof Q!=='undefined' && typeof applyQ==='function'){
+    Q.Low.pr=.78; Q.Low.sh=0;
+    Q.Medium.pr=1.0; Q.Medium.sh=512;
+    Q.High.pr=1.25; Q.High.sh=1024;
+    const quality=document.getElementById('q');
+    if(quality){quality.value='Low';applyQ('Low');}
+  } else if(typeof R!=='undefined'){
+    R.setPixelRatio(Math.min(devicePixelRatio,/Android|iPhone|iPad/i.test(navigator.userAgent)?.82:1.0));
+    R.setSize(innerWidth,innerHeight);
+    R.shadowMap.enabled=false;
+  }
+  console.info('DSHQ modern spaces and smooth performance profile active');
 })();
 </script>
 
